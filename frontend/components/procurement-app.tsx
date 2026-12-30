@@ -1283,33 +1283,114 @@ function PaymentView({ payments, invoices, onSchedule, onPay }: { payments: Paym
 }
 
 function AuthModal({ onClose, notify, onSignedIn }: { onClose: () => void; notify: (message: string) => void; onSignedIn: () => Promise<boolean> }) {
+  const [activeTab, setActiveTab] = useState<"sign-in" | "create-account">("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "error" | "status"; message: string } | null>(null);
 
-  async function signIn(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
+    setFeedback(null);
+
+    if (activeTab === "create-account") {
+      if (password.length < 8) {
+        setFeedback({ type: "error", message: "Password must be at least 8 characters." });
+        return;
+      }
+      if (password !== confirmPassword) {
+        setFeedback({ type: "error", message: "Passwords do not match." });
+        return;
+      }
+    }
+
     const supabase = createClient();
     if (!supabase) {
-      notify("Demo mode active — add Supabase credentials to enable sign-in");
-      onClose();
+      setFeedback({ type: "error", message: "Add Supabase credentials to enable workspace authentication." });
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) notify(error.message);
-    else if (await onSignedIn()) {
-      notify("Signed in successfully");
-      onClose();
+
+    setIsLoading(true);
+    try {
+      if (activeTab === "sign-in") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          setFeedback({ type: "error", message: error.message });
+          return;
+        }
+        if (await onSignedIn()) {
+          notify("Signed in successfully");
+          onClose();
+        } else {
+          setFeedback({ type: "error", message: "You are signed in, but the workspace could not be loaded." });
+        }
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setFeedback({ type: "error", message: error.message });
+        return;
+      }
+
+      if (data.session) {
+        if (await onSignedIn()) {
+          notify("Account created and signed in successfully");
+          onClose();
+        } else {
+          setFeedback({ type: "error", message: "Your account was created, but the workspace could not be loaded." });
+        }
+      } else {
+        setFeedback({ type: "status", message: "Account created. Check your email to confirm your account before signing in." });
+        setPassword("");
+        setConfirmPassword("");
+      }
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: error instanceof Error ? error.message : "Authentication failed. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
     }
   }
 
   return (
     <Modal title="Workspace sign in" onClose={onClose}>
-      <form onSubmit={(event) => void signIn(event)}>
+      <div className="auth-tabs" role="tablist" aria-label="Workspace authentication">
+        <button
+          id="sign-in-tab"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "sign-in"}
+          aria-controls="auth-form"
+          className={activeTab === "sign-in" ? "auth-tab active" : "auth-tab"}
+          onClick={() => { setActiveTab("sign-in"); setFeedback(null); }}
+        >Sign in</button>
+        <button
+          id="create-account-tab"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "create-account"}
+          aria-controls="auth-form"
+          className={activeTab === "create-account" ? "auth-tab active" : "auth-tab"}
+          onClick={() => { setActiveTab("create-account"); setFeedback(null); }}
+        >Create account</button>
+      </div>
+      <form id="auth-form" role="tabpanel" aria-labelledby={activeTab === "sign-in" ? "sign-in-tab" : "create-account-tab"} onSubmit={(event) => void submit(event)}>
         <div className="form-grid">
-          <label className="full-field">Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" /></label>
-          <label className="full-field">Password<input required type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" /></label>
+          <label className="full-field">Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" autoComplete="email" disabled={isLoading} /></label>
+          <label className="full-field">Password<input required type="password" minLength={activeTab === "create-account" ? 8 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" autoComplete={activeTab === "sign-in" ? "current-password" : "new-password"} disabled={isLoading} /></label>
+          {activeTab === "create-account" && (
+            <label className="full-field">Confirm password<input required type="password" minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="••••••••" autoComplete="new-password" disabled={isLoading} /></label>
+          )}
         </div>
-        <div className="modal-actions"><button type="button" className="secondary" onClick={onClose}>Cancel</button><button type="submit" className="primary">Sign in</button></div>
+        {feedback && <p className={`auth-feedback ${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.message}</p>}
+        <div className="modal-actions">
+          <button type="button" className="secondary" onClick={onClose} disabled={isLoading}>Cancel</button>
+          <button type="submit" className="primary" disabled={isLoading}>{isLoading ? (activeTab === "sign-in" ? "Signing in..." : "Creating account...") : activeTab === "sign-in" ? "Sign in" : "Create account"}</button>
+        </div>
       </form>
     </Modal>
   );

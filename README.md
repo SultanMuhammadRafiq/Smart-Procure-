@@ -86,6 +86,13 @@ npm run build
 npm start
 ```
 
+### Deploy to Vercel
+
+Import the GitHub repository and set the Vercel **Root Directory** to `frontend`.
+Vercel should detect Next.js from `frontend/package.json`; keep the default build
+command (`npm run build`) and output directory. Add any required environment
+variables from `frontend/.env.example` in the Vercel project settings.
+
 ## Supabase Setup
 
 1. Create a Supabase project.
