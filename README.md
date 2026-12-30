@@ -62,13 +62,13 @@ Configure these values as needed:
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 OPENROUTER_API_KEY=your-openrouter-key
 OPENROUTER_MODEL=openai/gpt-4o-mini
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Supabase and OpenRouter are optional for the demo. When credentials are absent, the app uses local demo data and the AI route returns a demo response.
+Use the Supabase project's publishable key here. Existing deployments may continue using `NEXT_PUBLIC_SUPABASE_ANON_KEY`; the app supports both names. Make sure the URL and key belong to the same Supabase project. Supabase and OpenRouter are optional for the demo. When credentials are absent, the app uses local demo data and the AI route returns a demo response.
 When Supabase is configured, sign in with a Supabase Auth account; procurement data is loaded and changed through authenticated server APIs. Requests are not silently saved to local demo storage in this mode.
 
 ### Run the Application

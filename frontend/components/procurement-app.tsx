@@ -36,6 +36,7 @@ import {
   suppliers as demoSuppliers,
 } from "@/lib/demo-data";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import type {
   Approval,
   ApprovalStatus,
@@ -115,7 +116,7 @@ const navItems: { label: Section; icon: typeof LayoutDashboard }[] = [
 ];
 
 export default function ProcurementApp() {
-  const supabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const supabaseConfigured = Boolean(getSupabaseConfig());
   const savedDemoData = readSavedDemoData();
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
@@ -1319,7 +1320,7 @@ function AuthModal({ onClose, notify, onSignedIn }: { onClose: () => void; notif
         ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
         : await supabase.auth.signInWithPassword({ email, password });
       if (authError) {
-        setError(authError.message);
+        setError(getSupabaseAuthErrorMessage(authError.message));
       } else if (!data.session) {
         setInfo("Check your email to confirm your account, then sign in.");
       } else if (await onSignedIn()) {
@@ -1353,6 +1354,13 @@ function AuthModal({ onClose, notify, onSignedIn }: { onClose: () => void; notif
       </form>
     </Modal>
   );
+}
+
+function getSupabaseAuthErrorMessage(message: string) {
+  if (message.toLowerCase().includes("invalid api key")) {
+    return "Supabase rejected the API key. Verify that NEXT_PUBLIC_SUPABASE_URL matches your project and set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy NEXT_PUBLIC_SUPABASE_ANON_KEY) to that project's public key in your deployment settings, then redeploy.";
+  }
+  return message;
 }
 
 function formatCurrency(value: number) {
