@@ -511,3 +511,9 @@ grant execute on function public.submit_purchase_request_approval(text, text) to
 grant execute on function public.decide_procurement_approval(text, text, text) to authenticated;
 grant execute on function public.verify_procurement_invoice(text) to authenticated;
 grant execute on function public.mark_procurement_payment_paid(text) to authenticated;
+
+grant usage on schema public to authenticated;
+grant select, insert on
+  suppliers, purchase_requests, quotations, rfqs, approvals,
+  purchase_orders, goods_receipts, invoices, payments
+to authenticated;
