@@ -26,6 +26,23 @@ Purchase Requisition → PR Review and Approval → Supplier Selection → Quota
 - Demo data and browser persistence without external credentials
 - Supabase row-level security policies for role-based access
 
+## Links
+
+- Live site: https://YOUR-APP.vercel.app
+- Source code: https://github.com/SultanMuhammadRafiq/Smart-Procure-
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser] --> N[Next.js app and API routes on Vercel]
+  U --> A[Supabase Auth]
+  N --> D[(Supabase Postgres with row-level security)]
+  N --> O[OpenRouter API]
+```
+
+The browser signs in with Supabase Auth. API routes check the session, then read and write records in Postgres. The chatbot route loads the signed-in user's records and sends them with the question to OpenRouter.
+
 ## Technology
 
 - Next.js 16
