@@ -28,7 +28,7 @@ Purchase Requisition → PR Review and Approval → Supplier Selection → Quota
 
 ## Links
 
-- Live site: https://YOUR-APP.vercel.app
+- Live site: https://smart-procure-puw9nnr0f-sultan-muhammads-projects.vercel.app/
 - Source code: https://github.com/SultanMuhammadRafiq/Smart-Procure-
 
 ## Architecture
