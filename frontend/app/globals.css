@@ -358,3 +358,5 @@ table { width: 100%; border-collapse: collapse; }th { height: 42px; padding: 0 1
 .auth-tabs button[aria-pressed="true"] { border-bottom-color: var(--blue); color: var(--ink); }
 .auth-message { margin: 0; padding: 0 22px 14px; color: var(--green); }
 .auth-message.error { color: #c0392b; }
+
+.chat-message div { white-space: pre-wrap; }

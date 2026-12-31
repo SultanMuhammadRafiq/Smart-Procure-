@@ -1091,7 +1091,6 @@ function AIView() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: question,
-          context: "PR-2026-001: three quotations — Apex Industrial $46,400 / 12 days / Net 30; BluePeak Solutions $44,100 / 18 days / Net 45; Cedar Components $47,800 / 9 days / Net 30.",
         }),
       });
       const data = await response.json();
@@ -1105,7 +1104,7 @@ function AIView() {
 
   return (
     <>
-      <div className="page-heading"><div><p className="eyebrow">Decision support</p><h1>AI Assistant</h1></div><span className="ai-status"><span /> OpenRouter connected in demo mode</span></div>
+      <div className="page-heading"><div><p className="eyebrow">Decision support</p><h1>AI Assistant</h1></div><span className="ai-status"><span /> Powered by OpenRouter</span></div>
       <section className="panel chat-panel">
         <div className="chat-header"><div className="bot-avatar"><Bot size={20} /></div><div><strong>Procurement Advisor</strong><span>Analysis only · No approval authority</span></div></div>
         <div className="chat-messages">
