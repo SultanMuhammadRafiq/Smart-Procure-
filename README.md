@@ -2,29 +2,9 @@
 
 SmartProcure is a procurement workflow MVP built with Next.js, React, TypeScript, Supabase, and OpenRouter.
 
-It supports the first phase of a controlled purchasing lifecycle:
+It covers a controlled purchasing lifecycle from requisition to payment. The core sourcing flow is:
 
 Purchase Requisition → PR Review and Approval → Supplier Selection → Quotation Collection → Comparative Statement
-
-## Features
-
-- Responsive procurement dashboard
-- Persistent light and dark color schemes
-- Interactive dashboard charts for estimated department spend, request status, and quotation price/delivery trade-offs
-- Supabase email/password sign-in
-- Supplier directory and supplier status
-- Purchase request creation and tracking
-- Quotation recording for approved purchase requests
-- Comparative statements with price, delivery, and payment terms
-- OpenRouter procurement analysis assistant
-- RFQ management
-- Approval workflow
-- Purchase order tracking
-- Goods receipt management
-- PO and goods receipt-based invoice verification
-- Payment processing
-- Demo data and browser persistence without external credentials
-- Supabase row-level security policies for role-based access
 
 ## Links
 
@@ -42,6 +22,26 @@ flowchart LR
 ```
 
 The browser signs in with Supabase Auth. API routes check the session, then read and write records in Postgres. The chatbot route loads the signed-in user's records and sends them with the question to OpenRouter.
+
+## Features
+
+- Responsive procurement dashboard
+- Persistent light and dark color schemes
+- Interactive dashboard charts for estimated department spend, request status, and quotation price/delivery trade-offs
+- Supabase email/password sign-up and sign-in
+- Supplier directory and supplier status
+- Purchase request creation and tracking
+- Quotation recording for approved purchase requests
+- Comparative statements with price, delivery, and payment terms
+- OpenRouter procurement analysis assistant
+- RFQ management
+- Approval workflow
+- Purchase order tracking
+- Goods receipt management
+- PO and goods receipt-based invoice verification
+- Payment processing
+- Demo data and browser persistence without external credentials
+- Supabase row-level security policies for role-based access
 
 ## Technology
 
@@ -115,7 +115,7 @@ variables from `frontend/.env.example` in the Vercel project settings.
 1. Create a Supabase project.
 2. Open the SQL editor.
 3. Run [frontend/supabase/schema.sql](./frontend/supabase/schema.sql).
-4. Add the project URL and anonymous key to `frontend/.env.local`.
+4. Add the project URL and publishable key to `frontend/.env.local`.
 
 The schema creates the tables, role-specific row-level security policies, and database functions that atomically submit and decide purchase-request approvals:
 
